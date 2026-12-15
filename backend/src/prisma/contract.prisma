@@ -1,0 +1,39 @@
+
+ // use prisma-8
+
+model Parcel {
+  id        String             @id
+  name      String
+  crop      String
+  geometry  Json
+  version   Int                @default(1)
+  createdAt DateTime           @default(now()) @onCreate(now())
+  updatedAt temporal.UpdatedAt
+
+  monitoringRecords MonitoringRecord[]
+}
+
+model MonitoringRecord {
+  id          String             @id
+  parcelId    String
+  pest        String
+  count       Int
+  observation String?
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+
+  parcel      Parcel             @relation(fields: [parcelId], references: [id])
+  photo       MonitoringPhoto?
+}
+
+model MonitoringPhoto {
+  id           String             @id
+  monitoringId String             @unique
+  fileName     String
+  mimeType     String
+  size         Int
+  storagePath  String
+  createdAt    DateTime           @default(now()) @onCreate(now())
+
+  monitoring   MonitoringRecord   @relation(fields: [monitoringId], references: [id])
+}

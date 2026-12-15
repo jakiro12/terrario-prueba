@@ -1,0 +1,6 @@
+Método	Endpoint	Función
+GET	/parcels	Descargar los cinco lotes.
+GET	/fields/:id/monitoring-records	Consultar monitoreos de un lote.
+POST	/monitoring-records	Crear un monitoreo, con ID generado en el frontend.
+POST	/monitoring-records/:id/photo	Sincronizar una foto pendiente.
+GET	/health	Comprobar disponibilidad de la API.

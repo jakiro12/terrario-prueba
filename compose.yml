@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: terratio
+      POSTGRES_PASSWORD: terratio_dev
+      POSTGRES_DB: terratio
+    ports:
+      - "5432:5432"
+    volumes:
+      - terratio_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U terratio -d terratio"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  terratio_pgdata:
+    external: true
+    name: terratio_pgdata

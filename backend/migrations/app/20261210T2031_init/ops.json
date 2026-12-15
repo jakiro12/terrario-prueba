@@ -1,0 +1,366 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.MonitoringPhoto",
+    "label": "Create table \"MonitoringPhoto\"",
+    "summary": "Creates table \"MonitoringPhoto\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MonitoringPhoto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MonitoringPhoto\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MonitoringPhoto\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MonitoringPhoto\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MonitoringPhoto\"",
+        "sql": "CREATE TABLE \"public\".\"MonitoringPhoto\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"fileName\" text NOT NULL,\n  \"id\" text NOT NULL,\n  \"mimeType\" text NOT NULL,\n  \"monitoringId\" text NOT NULL,\n  \"size\" int4 NOT NULL,\n  \"storagePath\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MonitoringPhoto\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MonitoringPhoto\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MonitoringPhoto\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.MonitoringRecord",
+    "label": "Create table \"MonitoringRecord\"",
+    "summary": "Creates table \"MonitoringRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "MonitoringRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"MonitoringRecord\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MonitoringRecord\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"MonitoringRecord\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"MonitoringRecord\"",
+        "sql": "CREATE TABLE \"public\".\"MonitoringRecord\" (\n  \"count\" int4 NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"observation\" text,\n  \"parcelId\" text NOT NULL,\n  \"pest\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"MonitoringRecord\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"MonitoringRecord\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"MonitoringRecord\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.Parcel",
+    "label": "Create table \"Parcel\"",
+    "summary": "Creates table \"Parcel\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Parcel"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Parcel\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Parcel\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Parcel\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Parcel\"",
+        "sql": "CREATE TABLE \"public\".\"Parcel\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"crop\" text NOT NULL,\n  \"geometry\" json NOT NULL,\n  \"id\" text NOT NULL,\n  \"name\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"version\" int4 DEFAULT 1 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Parcel\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Parcel\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Parcel\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.MonitoringPhoto.MonitoringPhoto_monitoringId_key",
+    "label": "Add unique constraint on \"MonitoringPhoto\" (monitoringId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "MonitoringPhoto_monitoringId_key",
+        "table": "MonitoringPhoto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"MonitoringPhoto_monitoringId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MonitoringPhoto_monitoringId_key",
+          "public",
+          "\"public\".\"MonitoringPhoto\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"MonitoringPhoto_monitoringId_key\" on \"MonitoringPhoto\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"MonitoringPhoto_monitoringId_key\"",
+        "sql": "ALTER TABLE \"public\".\"MonitoringPhoto\" ADD CONSTRAINT \"MonitoringPhoto_monitoringId_key\" UNIQUE (\"monitoringId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"MonitoringPhoto_monitoringId_key\" exists on (monitoringId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "MonitoringPhoto_monitoringId_key",
+          "public",
+          "\"public\".\"MonitoringPhoto\"",
+          "u",
+          "[\"monitoringId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.MonitoringRecord.MonitoringRecord_parcelId_idx_1343b2cb",
+    "label": "Create index \"MonitoringRecord_parcelId_idx_1343b2cb\" on \"MonitoringRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "MonitoringRecord_parcelId_idx_1343b2cb",
+        "table": "MonitoringRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"MonitoringRecord_parcelId_idx_1343b2cb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"MonitoringRecord_parcelId_idx_1343b2cb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"MonitoringRecord_parcelId_idx_1343b2cb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"MonitoringRecord_parcelId_idx_1343b2cb\"",
+        "sql": "CREATE INDEX \"MonitoringRecord_parcelId_idx_1343b2cb\" ON \"public\".\"MonitoringRecord\" (\"parcelId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"MonitoringRecord_parcelId_idx_1343b2cb\" exists on \"MonitoringRecord\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"MonitoringRecord_parcelId_idx_1343b2cb\"",
+          "i",
+          "I",
+          "\"public\".\"MonitoringRecord\"",
+          "btree",
+          "[\"parcelId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MonitoringPhoto.MonitoringPhoto_monitoringId_fkey",
+    "label": "Add foreign key \"MonitoringPhoto_monitoringId_fkey\" on \"MonitoringPhoto\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MonitoringPhoto_monitoringId_fkey",
+        "table": "MonitoringPhoto"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MonitoringPhoto_monitoringId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MonitoringPhoto_monitoringId_fkey",
+          "public",
+          "\"public\".\"MonitoringPhoto\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MonitoringPhoto_monitoringId_fkey\" on \"MonitoringPhoto\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MonitoringPhoto_monitoringId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MonitoringPhoto\"\nADD CONSTRAINT \"MonitoringPhoto_monitoringId_fkey\"\nFOREIGN KEY (\"monitoringId\")\nREFERENCES \"public\".\"MonitoringRecord\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MonitoringPhoto_monitoringId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MonitoringPhoto_monitoringId_fkey",
+          "public",
+          "\"public\".\"MonitoringPhoto\"",
+          "f",
+          "[\"monitoringId\"]",
+          "\"public\".\"MonitoringRecord\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.MonitoringRecord.MonitoringRecord_parcelId_fkey",
+    "label": "Add foreign key \"MonitoringRecord_parcelId_fkey\" on \"MonitoringRecord\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "MonitoringRecord_parcelId_fkey",
+        "table": "MonitoringRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"MonitoringRecord_parcelId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "MonitoringRecord_parcelId_fkey",
+          "public",
+          "\"public\".\"MonitoringRecord\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"MonitoringRecord_parcelId_fkey\" on \"MonitoringRecord\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"MonitoringRecord_parcelId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"MonitoringRecord\"\nADD CONSTRAINT \"MonitoringRecord_parcelId_fkey\"\nFOREIGN KEY (\"parcelId\")\nREFERENCES \"public\".\"Parcel\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"MonitoringRecord_parcelId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "MonitoringRecord_parcelId_fkey",
+          "public",
+          "\"public\".\"MonitoringRecord\"",
+          "f",
+          "[\"parcelId\"]",
+          "\"public\".\"Parcel\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]
